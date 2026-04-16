@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8">
+  <title>Next.js Ultimate Spiekbrief</title>
+  <style>
+    body {
+      font-family: Arial;
+      background: #0f172a;
+      color: white;
+      margin: 0;
+      padding: 20px;
+    }
+    h1 { text-align:center; color:#38bdf8; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px,1fr));
+      gap: 20px;
+    }
+    .card {
+      background:#1e293b;
+      padding:15px;
+      border-radius:10px;
+    }
+    code {
+      display:block;
+      background:black;
+      padding:10px;
+      margin-top:10px;
+      border-radius:8px;
+      font-size:13px;
+      white-space:pre-wrap;
+    }
+    button {
+      margin-top:10px;
+      padding:8px;
+      border:none;
+      border-radius:6px;
+      background:#22c55e;
+      cursor:pointer;
+    }
+    input {
+      display:block;
+      margin-top:5px;
+      padding:6px;
+      width:100%;
+    }
+  </style>
+</head>
+<body>
+
+<h1>🔥 Next.js Toets Spiekbrief (ALL-IN-ONE)</h1>
+
+<div class="grid">
+
+<div class="card">
+<h2>🚀 Stappenplan</h2>
+<p id="step">Klik hieronder</p>
+<button onclick="nextStep()">Volgende</button>
+</div>
+
+<div class="card">
+<h2>🧱 Prisma Schema</h2>
+<code>model User {
+  id Int @id @default(autoincrement())
+  email String @unique
+  password String
+  role Role @default(USER)
+}
+
+model Post {
+  id Int @id @default(autoincrement())
+  title String
+  userId Int
+}</code>
+</div>
+
+<div class="card">
+<h2>⚡ Server Action</h2>
+<code>'use server'
+
+export async function createPost(formData) {
+  await prisma.post.create({
+    data: { title: formData.get('title') }
+  })
+  revalidatePath('/posts')
+}</code>
+</div>
+
+<div class="card">
+<h2>🎯 Client Component</h2>
+<code>'use client'
+
+export default function Form() {
+  return (
+    &lt;form action={createPost}&gt;
+      &lt;input name="title" /&gt;
+    &lt;/form&gt;
+  )
+}</code>
+</div>
+
+<div class="card">
+<h2>🔐 Login (Authenticatie)</h2>
+<input id="email" placeholder="email">
+<input id="password" type="password" placeholder="password">
+<button onclick="login()">Login</button>
+<p id="loginResult"></p>
+
+<code>// Server login logic
+const user = await prisma.user.findUnique({ where:{email} })
+const valid = await bcrypt.compare(password, user.password)</code>
+</div>
+
+<div class="card">
+<h2>🛡️ Autorisatie (RBAC)</h2>
+<code>if(user.role !== 'ADMIN') {
+  redirect('/unauthorized')
+}</code>
+</div>
+
+<div class="card">
+<h2>🔄 revalidatePath</h2>
+<code>revalidatePath('/posts')</code>
+</div>
+
+<div class="card">
+<h2>💥 Commands</h2>
+<code>npm run db:migrate
+npm run db:generate
+npm run db:seed</code>
+</div>
+
+<div class="card">
+<h2>❌ Fouten</h2>
+<ul>
+<li>use client vergeten</li>
+<li>await vergeten</li>
+<li>geen revalidatePath</li>
+<li>geen migrate</li>
+</ul>
+</div>
+
+</div>
+
+<script>
+const steps = [
+"1. Lees user story",
+"2. Prisma aanpassen",
+"3. migrate + generate",
+"4. server action maken",
+"5. client component maken",
+"6. revalidatePath"
+];
+
+let i=0;
+function nextStep(){
+ document.getElementById('step').innerText = steps[i];
+ i = (i+1)%steps.length;
+}
+
+function login(){
+ const email = document.getElementById('email').value;
+ const password = document.getElementById('password').value;
+
+ if(email === 'admin@test.nl' && password === '1234'){
+   document.getElementById('loginResult').innerText = '✅ Ingelogd als ADMIN';
+ } else {
+   document.getElementById('loginResult').innerText = '❌ Fout login';
+ }
+}
+</script>
+
+</body>
+</html>
